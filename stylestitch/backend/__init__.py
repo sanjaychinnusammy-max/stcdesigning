@@ -1,0 +1,1 @@
+"""StyleStitch FastAPI backend package."""

@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClearLedger — Personal Expense Tracker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" />
+              <path d="M21 12a2 2 0 0 0-2-2h-5a2 2 0 0 0 0 4h5a2 2 0 0 0 2-2Z" />
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">ClearLedger</h1>
+            <p class="brand-subtitle">Personal Expense Tracker</p>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <div class="period-group" role="group" aria-label="Time period filter">
+            <select id="periodPreset" class="control-select" aria-label="Period preset">
+              <option value="this-month">This Month</option>
+              <option value="last-month">Last Month</option>
+              <option value="last-3-months">Last 3 Months</option>
+              <option value="all-time">All Time</option>
+              <option value="custom-month">Pick Month…</option>
+            </select>
+            <input
+              type="month"
+              id="customMonthInput"
+              class="control-input hidden"
+              aria-label="Choose month"
+            />
+          </div>
+
+          <button type="button" id="themeToggleBtn" class="btn btn-ghost" title="Toggle light/dark theme" aria-label="Toggle theme">
+            <svg id="themeIconSun" class="icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <svg id="themeIconMoon" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+
+          <button type="button" id="openSettingsBtn" class="btn btn-secondary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <span>Budgets &amp; Data</span>
+          </button>
+
+          <button type="button" id="addExpenseBtn" class="btn btn-primary">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span>Add Expense</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- Storage Mode Notice (only shown if running in offline localStorage mode) -->
+      <div id="storageBanner" class="notice-banner hidden" role="status">
+        <span>Running in browser-only mode (localStorage). Start <code>python server.py</code> for SQLite persistence.</span>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid" aria-label="Spending summary">
+        <article class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Total Spent</span>
+            <span id="periodLabelBadge" class="pill pill-muted">This Month</span>
+          </div>
+          <div id="kpiTotalSpent" class="kpi-value">$0.00</div>
+          <div id="kpiSpentDelta" class="kpi-subtext">—</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Monthly Budget</span>
+            <button type="button" id="quickBudgetEditBtn" class="link-btn">Edit</button>
+          </div>
+          <div id="kpiBudgetRemaining" class="kpi-value">$0.00 left</div>
+          <div class="progress-track" aria-hidden="true">
+            <div id="kpiBudgetProgress" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <div id="kpiBudgetSubtext" class="kpi-subtext">0% of $0.00</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Top Category</span>
+            <span id="kpiTopShare" class="pill pill-muted">0%</span>
+          </div>
+          <div id="kpiTopCategory" class="kpi-value kpi-value-sm">—</div>
+          <div id="kpiTopAmount" class="kpi-subtext">No expenses in period</div>
+        </article>
+
+        <article class="card kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">Daily Average</span>
+            <span id="kpiCountBadge" class="pill pill-muted">0 entries</span>
+          </div>
+          <div id="kpiDailyAvg" class="kpi-value">$0.00</div>
+          <div id="kpiLargestSubtext" class="kpi-subtext">Largest: —</div>
+        </article>
+      </section>
+
+      <!-- Visualizations -->
+      <section class="charts-grid" aria-label="Spending analytics">
+        <article class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Spending by Category</h2>
+              <p class="card-subtitle">Click a category to filter transactions</p>
+            </div>
+            <button type="button" id="clearCategoryFilterBtn" class="link-btn hidden">Reset filter</button>
+          </div>
+          <div class="category-viz-layout">
+            <div class="donut-wrapper">
+              <svg id="donutChart" viewBox="0 0 220 220" class="donut-svg" role="img" aria-label="Category spending donut chart"></svg>
+              <div class="donut-center">
+                <span class="donut-center-label">Total</span>
+                <span id="donutCenterValue" class="donut-center-amount">$0.00</span>
+              </div>
+            </div>
+            <div id="categoryLegend" class="category-legend"></div>
+          </div>
+        </article>
+
+        <article class="card chart-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Spending Trend</h2>
+              <p id="trendSubtitle" class="card-subtitle">Daily breakdown</p>
+            </div>
+            <div class="segmented" role="tablist" aria-label="Trend view">
+              <button type="button" class="segmented-btn active" data-trend="daily" role="tab" aria-selected="true">Daily</button>
+              <button type="button" class="segmented-btn" data-trend="monthly" role="tab" aria-selected="false">6 Months</button>
+            </div>
+          </div>
+          <div class="trend-chart-wrap">
+            <svg id="trendChart" viewBox="0 0 560 230" class="trend-svg" role="img" aria-label="Spending trend bar chart"></svg>
+            <div id="trendTooltip" class="chart-tooltip hidden" role="status"></div>
+          </div>
+        </article>
+      </section>
+
+      <!-- Transactions Ledger -->
+      <section class="card ledger-card" aria-label="Transactions list">
+        <div class="ledger-header">
+          <div>
+            <h2 class="card-title">Transactions</h2>
+            <p id="ledgerSummaryText" class="card-subtitle">Showing 0 expenses</p>
+          </div>
+          <div class="ledger-actions">
+            <button type="button" id="exportCsvBtn" class="btn btn-secondary btn-sm">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <div class="search-box">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+            <input
+              type="search"
+              id="searchInput"
+              class="control-input search-input"
+              placeholder="Search merchant or notes… (press /)"
+              aria-label="Search expenses"
+            />
+          </div>
+
+          <select id="categoryFilter" class="control-select" aria-label="Filter by category">
+            <option value="all">All Categories</option>
+          </select>
+
+          <select id="methodFilter" class="control-select" aria-label="Filter by payment method">
+            <option value="all">All Methods</option>
+            <option value="Card">Card</option>
+            <option value="Digital Wallet">Digital Wallet</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="Cash">Cash</option>
+          </select>
+
+          <select id="sortSelect" class="control-select" aria-label="Sort transactions">
+            <option value="date-desc">Newest First</option>
+            <option value="date-asc">Oldest First</option>
+            <option value="amount-desc">Highest Amount</option>
+            <option value="amount-asc">Lowest Amount</option>
+          </select>
+        </div>
+
+        <div id="activeFilterChips" class="active-chips hidden"></div>
+
+        <div class="table-wrap">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Category</th>
+                <th>Method</th>
+                <th class="text-right">Amount</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="transactionsBody"></tbody>
+          </table>
+        </div>
+
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <path d="M7 9h10M7 13h6" />
+            </svg>
+          </div>
+          <h3>No matching expenses</h3>
+          <p>Try adjusting your filters or record a new expense to see it here.</p>
+          <div class="empty-actions">
+            <button type="button" id="emptyResetBtn" class="btn btn-secondary btn-sm">Clear Filters</button>
+            <button type="button" id="emptyAddBtn" class="btn btn-primary btn-sm">Add Expense</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Expense Modal -->
+  <div id="expenseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="expenseModalTitle">Add Expense</h2>
+        <button type="button" class="icon-btn" id="closeExpenseModalBtn" aria-label="Close modal">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <form id="expenseForm" class="modal-form" novalidate>
+        <input type="hidden" id="expenseIdInput" />
+
+        <div class="form-row two-col">
+          <div class="form-field">
+            <label for="amountInput">Amount (<span id="modalCurrencySymbol">$</span>)</label>
+            <input type="number" id="amountInput" step="0.01" min="0.01" placeholder="0.00" required />
+            <div class="quick-amounts" aria-label="Quick amount additions">
+              <button type="button" class="chip-btn" data-add-amount="5">+5</button>
+              <button type="button" class="chip-btn" data-add-amount="10">+10</button>
+              <button type="button" class="chip-btn" data-add-amount="25">+25</button>
+              <button type="button" class="chip-btn" data-add-amount="50">+50</button>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="dateInput">Date</label>
+            <input type="date" id="dateInput" required />
+          </div>
+        </div>
+
+        <div class="form-field">
+          <label for="descriptionInput">Description / Merchant</label>
+          <input type="text" id="descriptionInput" maxlength="120" placeholder="e.g., Trader Joe's, Metro Pass, Coffee" required />
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-field">
+            <label for="categoryInput">Category</label>
+            <select id="categoryInput" required></select>
+          </div>
+
+          <div class="form-field">
+            <label for="methodInput">Payment Method</label>
+            <select id="methodInput">
+              <option value="Card">Card</option>
+              <option value="Digital Wallet">Digital Wallet</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cash">Cash</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row two-col">
+          <div class="form-field">
+            <label for="recurringInput">Frequency</label>
+            <select id="recurringInput">
+              <option value="none">One-time</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly">Monthly</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="notesInput">Notes (optional)</label>
+            <input type="text" id="notesInput" maxlength="400" placeholder="Optional details" />
+          </div>
+        </div>
+
+        <p id="formError" class="form-error hidden" role="alert"></p>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelExpenseBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" id="saveExpenseBtn" class="btn btn-primary">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Budgets & Data Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Budgets &amp; Data</h2>
+        <button type="button" class="icon-btn" id="closeSettingsModalBtn" aria-label="Close settings">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="settingsForm" class="modal-form">
+        <div class="form-row two-col">
+          <div class="form-field">
+            <label for="currencySelect">Currency Symbol</label>
+            <select id="currencySelect">
+              <option value="$">$ (USD / CAD / AUD)</option>
+              <option value="₹">₹ (INR)</option>
+              <option value="€">€ (EUR)</option>
+              <option value="£">£ (GBP)</option>
+              <option value="¥">¥ (JPY / CNY)</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label for="monthlyBudgetInput">Overall Monthly Budget</label>
+            <input type="number" id="monthlyBudgetInput" step="1" min="0" required />
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <h3 class="section-heading">Category Monthly Limits</h3>
+          <div id="categoryBudgetsGrid" class="category-budgets-grid"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelSettingsBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Settings</button>
+        </div>
+      </form>
+
+      <div class="data-management">
+        <h3 class="section-heading">Data Backup &amp; Reset</h3>
+        <div class="data-buttons">
+          <button type="button" id="exportJsonBtn" class="btn btn-secondary btn-sm">Export JSON</button>
+          <label class="btn btn-secondary btn-sm file-upload-btn">
+            <span>Import JSON</span>
+            <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+          </label>
+          <button type="button" id="seedDataBtn" class="btn btn-secondary btn-sm">Restore Sample Data</button>
+          <button type="button" id="clearAllBtn" class="btn btn-danger btn-sm">Clear All Data</button>
+        </div>
+        <div id="confirmDangerBox" class="confirm-box hidden">
+          <span id="confirmDangerText">Are you sure?</span>
+          <div class="confirm-actions">
+            <button type="button" id="confirmDangerCancelBtn" class="btn btn-secondary btn-sm">Cancel</button>
+            <button type="button" id="confirmDangerProceedBtn" class="btn btn-danger btn-sm">Confirm</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toastMessage"></span>
+    <button type="button" id="toastActionBtn" class="toast-action hidden">Undo</button>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

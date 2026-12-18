@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StyleStitch — Your Design. Your Style. Our Stitch.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: "#0B0B0D",
+            charcoal: "#17171C",
+            alabaster: "#FAF8F5",
+            champagne: "#C9A45C",
+            "champagne-light": "#E5C98B",
+            "champagne-dark": "#9E7C38",
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', "Georgia", "serif"],
+            sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+
+<body class="bg-alabaster text-obsidian font-sans antialiased selection:bg-champagne selection:text-obsidian">
+  <div id="root"></div>
+
+  <script src="/static/js/api.js"></script>
+  <script type="text/babel" src="/static/js/visuals.jsx"></script>
+  <script type="text/babel" src="/static/js/Homepage.jsx"></script>
+  <script type="text/babel" src="/static/js/Studio.jsx"></script>
+  <script type="text/babel" src="/static/js/Dashboards.jsx"></script>
+  <script type="text/babel" src="/static/js/AuthModal.jsx"></script>
+  <script type="text/babel" src="/static/js/App.jsx"></script>
+</body>
+
+</html>
